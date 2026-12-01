@@ -1,0 +1,44 @@
+(* ============================================================
+   MiniLang Grammar
+   Variant: d1 = 7 (odd)  -> '^' is LEFT-associative
+            d2 = 8        -> Construct A = max(e1, e2)
+                             Construct B = e1 xor e2
+
+   Precedence, lowest to highest:
+     or, xor, and, not, comparison (< ==), + -, * /, ^
+   ============================================================ *)
+
+Program     ::= Expr EOF ;
+
+Expr        ::= OrExpr ;
+
+OrExpr      ::= XorExpr ( 'or'  XorExpr )* ;
+
+XorExpr     ::= AndExpr ( 'xor' AndExpr )* ;
+
+AndExpr     ::= NotExpr ( 'and' NotExpr )* ;
+
+NotExpr     ::= 'not' NotExpr
+              | CmpExpr ;
+
+CmpExpr     ::= AddExpr ( ( '<' | '==' ) AddExpr )? ;
+
+AddExpr     ::= MulExpr ( ( '+' | '-' ) MulExpr )* ;
+
+MulExpr     ::= PowExpr ( ( '*' | '/' ) PowExpr )* ;
+
+PowExpr     ::= Atom ( '^' Atom )* ;
+
+Atom        ::= INT
+              | 'true'
+              | 'false'
+              | 'max' '(' Expr ',' Expr ')'
+              | IDENT '(' Expr ')'
+              | IDENT
+              | 'let' 'fun' IDENT '(' IDENT ')' '=' Expr 'in' Expr
+              | 'let' IDENT '=' Expr 'in' Expr
+              | 'if' Expr 'then' Expr 'else' Expr
+              | '(' Expr ')' ;
+
+INT         ::= digit+ ;
+IDENT       ::= letter ( letter | digit | '_' )* ;
