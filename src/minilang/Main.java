@@ -1,5 +1,10 @@
 package minilang;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+
 
 /**
  * java -jar minilang.jar run FILE --scope=static|dynamic
@@ -24,5 +29,23 @@ public final class Main {
             System.out.println(USAGE);
             System.exit(2);
         }
+
+        String source = Files.readString(Path.of(args[1]));
+        try {
+            Ast tree = Parser.parse(source);
+            switch (command) {
+                case "ast" -> System.out.println(tree.sexp());
+                case "check" -> { TypeChecker.check(tree); System.out.println("OK"); }
+                default -> {
+                    TypeChecker.check(tree);
+                    Object value = Interpreter.evaluate(tree, new HashMap<>(), scope);
+                    System.out.println(Interpreter.formatValue(value));
+                }
+            }
+        } catch (MiniLangException e) {
+            System.out.println(e.getMessage());
+            System.exit(1);
+        }
+    
     }
 }
